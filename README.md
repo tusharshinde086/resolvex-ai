@@ -86,4 +86,4 @@ resolvex-ai/
 - [ ] MongoDB Atlas event/audit integration
 - [ ] Automated tests and deployment
 
-See `docs/` for implementation details.
+
