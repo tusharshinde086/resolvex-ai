@@ -1,0 +1,89 @@
+# ResolveX AI
+
+AI-powered, multi-business customer support and complaint intelligence SaaS. This repository starts with a runnable React 19 dashboard and includes the planned Django API architecture, database schema, and secure AI integration design.
+
+## Phase 1: Frontend dashboard
+
+### Requirements
+- Node.js 20.19+ or 22.12+
+- npm
+
+### Run locally
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+Open the Vite URL shown in the terminal (normally http://localhost:5173).
+
+The frontend runs in **mock mode** by default. The dashboard, complaint search/filter, new-ticket modal and demo AI conversation are interactive. Data is currently held in browser memory and is not persisted.
+
+### Build for production
+```bash
+npm run build
+npm run preview
+```
+
+## Planned architecture
+
+```text
+Customer / Agent / Business Admin
+              |
+        React 19 + Vite
+              |
+       Django REST API
+       /      |       \
+ Auth/Tenant Tickets   AI Orchestrator
+       |       |          |
+       +---- MySQL -------+
+                  |
+        MongoDB Atlas (conversation events,
+        AI audit records and sync metadata)
+                  |
+       OpenAI Responses API + RAG
+                  |
+       ChromaDB vector retrieval
+```
+
+**Tenant isolation:** Every tenant-owned record carries `business_id`. The backend derives the active business from the authenticated user's membership; it must not trust a client-supplied tenant ID for authorization. All queryset access is tenant-scoped. Database constraints and tests should enforce this rule.
+
+## Repository structure
+
+```text
+resolvex-ai/
+├── frontend/                 # Runnable React 19 dashboard
+│   ├── src/components/       # Sidebar, topbar, tables, modal, insights
+│   ├── src/pages/            # Overview, complaints, AI conversations
+│   ├── src/data/             # Demo data
+│   └── src/services/         # API client
+├── backend/                  # Django project scaffold / implementation plan
+│   ├── config/
+│   └── apps/                 # accounts, businesses, tickets, ai_assistant
+├── database/schema.sql       # MySQL relational schema
+├── docs/                     # Architecture and API contracts
+└── README.md
+```
+
+## Security notes
+- Never put `OPENAI_API_KEY` in a `VITE_*` variable or frontend source.
+- Keep secrets in backend environment variables and exclude `.env` from Git.
+- Enforce tenant authorization on every API endpoint, not only in the UI.
+- Treat AI output as untrusted. Validate tool arguments and require human approval for refunds, account changes, or other consequential actions.
+- Avoid sending unnecessary personal data to model providers; define retention and consent policies.
+
+## Development status
+- [x] Responsive React dashboard and navigation
+- [x] Demo complaint list, search and status filter
+- [x] Create-ticket modal (frontend state only)
+- [x] Complaint trend chart and business weakness panel
+- [x] AI assistant demo interface
+- [x] Architecture and schema design
+- [ ] Django authentication and tenant membership APIs
+- [ ] Persistent complaint CRUD
+- [ ] OpenAI integration through Django
+- [ ] RAG document ingestion and retrieval
+- [ ] MongoDB Atlas event/audit integration
+- [ ] Automated tests and deployment
+
+See `docs/` for implementation details.
