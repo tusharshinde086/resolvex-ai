@@ -86,4 +86,8 @@ resolvex-ai/
 - [ ] MongoDB Atlas event/audit integration
 - [ ] Automated tests and deployment
 
+See `docs/` for implementation details.
 
+
+## Phase 2 — Django backend
+See `docs/PHASE_2_BACKEND.md` for setup, endpoints, registration and authentication details.
