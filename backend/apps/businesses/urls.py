@@ -1,0 +1,8 @@
+from django.urls import path
+from .views import MyBusinessesView, BusinessDetailView, MembershipListCreateView, DepartmentListCreateView
+urlpatterns = [
+    path("mine/", MyBusinessesView.as_view(), name="my-businesses"),
+    path("<uuid:business_id>/", BusinessDetailView.as_view(), name="business-detail"),
+    path("<uuid:business_id>/members/", MembershipListCreateView.as_view(), name="business-members"),
+    path("<uuid:business_id>/departments/", DepartmentListCreateView.as_view(), name="business-departments"),
+]
