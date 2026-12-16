@@ -91,3 +91,7 @@ See `docs/` for implementation details.
 
 ## Phase 2 — Django backend
 See `docs/PHASE_2_BACKEND.md` for setup, endpoints, registration and authentication details.
+
+
+## Phase 3 — Database & Frontend Integration
+See `docs/PHASE_3_DATABASE_INTEGRATION.md` for setup, API endpoints, MySQL and MongoDB configuration.
