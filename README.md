@@ -95,3 +95,7 @@ See `docs/PHASE_2_BACKEND.md` for setup, endpoints, registration and authenticat
 
 ## Phase 3 — Database & Frontend Integration
 See `docs/PHASE_3_DATABASE_INTEGRATION.md` for setup, API endpoints, MySQL and MongoDB configuration.
+
+
+## Phase 4 — AI integration
+See `docs/PHASE_4_AI_INTEGRATION.md` for OpenAI chat, complaint analysis endpoints, MongoDB conversation storage and setup.
