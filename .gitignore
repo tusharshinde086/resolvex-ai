@@ -10,3 +10,7 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# User uploads and vector database
+backend/media/
+backend/chroma_data/

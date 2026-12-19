@@ -1,17 +1,46 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
-const MOCK = import.meta.env.VITE_USE_MOCK_DATA !== 'false';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
-export async function apiRequest(path, options = {}) {
-  if (MOCK) throw new Error('MOCK_MODE');
-  const token = localStorage.getItem('resolvex_access_token');
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
-  });
-  if (!response.ok) throw new Error(`API request failed (${response.status})`);
-  return response.status === 204 ? null : response.json();
+function getAccessToken() { return localStorage.getItem('resolvex_access_token'); }
+function setTokens(data) {
+  if (data.access) localStorage.setItem('resolvex_access_token', data.access);
+  if (data.refresh) localStorage.setItem('resolvex_refresh_token', data.refresh);
 }
-export const getDashboard = () => apiRequest('/analytics/dashboard/');
-export const getTickets = () => apiRequest('/tickets/');
-export const createTicket = (payload) => apiRequest('/tickets/', { method: 'POST', body: JSON.stringify(payload) });
-export const askAssistant = (message, businessId) => apiRequest('/ai/chat/', { method: 'POST', body: JSON.stringify({ message, business_id: businessId }) });
+export function clearSession() {
+  localStorage.removeItem('resolvex_access_token');
+  localStorage.removeItem('resolvex_refresh_token');
+  localStorage.removeItem('resolvex_business_id');
+}
+export async function apiRequest(path, options = {}) {
+  const token = getAccessToken();
+  const headers = { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers };
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const body = response.status === 204 ? null : await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = body?.detail || Object.values(body || {}).flat().join(' ') || `Request failed (${response.status})`;
+    throw new Error(detail);
+  }
+  return body;
+}
+export async function login(email, password) {
+  const data = await apiRequest('/auth/login/', { method: 'POST', body: JSON.stringify({ email, password }) });
+  setTokens(data); return data;
+}
+export async function register(payload) { return apiRequest('/auth/register/', { method: 'POST', body: JSON.stringify(payload) }); }
+export const getMe = () => apiRequest('/auth/me/');
+export const getBusinesses = () => apiRequest('/businesses/mine/');
+export const createBusiness = (payload) => apiRequest('/businesses/create/', { method: 'POST', body: JSON.stringify(payload) });
+export const getDepartments = (businessId) => apiRequest(`/businesses/${businessId}/departments/`);
+export const createDepartment = (businessId, payload) => apiRequest(`/businesses/${businessId}/departments/`, { method: 'POST', body: JSON.stringify(payload) });
+export const getCustomers = (businessId) => apiRequest(`/businesses/${businessId}/customers/`);
+export const createCustomer = (businessId, payload) => apiRequest(`/businesses/${businessId}/customers/`, { method: 'POST', body: JSON.stringify(payload) });
+
+export const sendAIMessage = (businessId, payload) => apiRequest(`/businesses/${businessId}/ai/chat/`, { method: 'POST', body: JSON.stringify(payload) });
+export const analyzeComplaint = (businessId, complaint) => apiRequest(`/businesses/${businessId}/ai/analyze-complaint/`, { method: 'POST', body: JSON.stringify({ complaint }) });
+
+export const getKnowledgeDocuments = (businessId) => apiRequest(`/businesses/${businessId}/knowledge/`);
+export const uploadKnowledgeDocument = (businessId, file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return apiRequest(`/businesses/${businessId}/knowledge/`, { method: 'POST', body: form });
+};
+export const deleteKnowledgeDocument = (businessId, documentId) => apiRequest(`/businesses/${businessId}/knowledge/${documentId}/`, { method: 'DELETE' });

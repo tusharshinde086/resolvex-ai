@@ -10,6 +10,7 @@ from apps.businesses.permissions import IsBusinessMember
 from config.mongo import get_mongo_database
 from .serializers import ChatRequestSerializer, ComplaintAnalysisSerializer
 from .services import analyze_complaint, generate_business_reply
+from apps.knowledge_base.services import retrieve_business_context
 logger=logging.getLogger(__name__)
 
 class BusinessAIChatView(APIView):
@@ -22,11 +23,12 @@ class BusinessAIChatView(APIView):
         collection=get_mongo_database()["ai_conversations"]
         query={"conversation_id":conversation_id,"business_id":str(business.id),"user_id":str(request.user.id)}
         conversation=collection.find_one(query) or {**query,"messages":[],"created_at":now}
-        answer=generate_business_reply(payload["message"],conversation["messages"],business.name)
+        sources = retrieve_business_context(business.id, payload["message"])
+        answer=generate_business_reply(payload["message"],conversation["messages"],business.name,sources)
         conversation["messages"].extend([{"role":"user","content":payload["message"],"created_at":now},{"role":"assistant","content":answer,"created_at":now}])
         conversation["messages"]=conversation["messages"][-40:]; conversation["updated_at"]=now
         collection.replace_one(query,conversation,upsert=True)
-        return Response({"conversation_id":conversation_id,"reply":answer,"created_at":now.isoformat()})
+        return Response({"conversation_id":conversation_id,"reply":answer,"sources":[{"title":item["source"],"page":item["page"]} for item in sources],"created_at":now.isoformat()})
       except RuntimeError as exc: return Response({"detail":str(exc)},status=status.HTTP_503_SERVICE_UNAVAILABLE)
       except Exception:
         logger.exception("ResolveX AI chat failed for business %s",business_id)

@@ -99,3 +99,7 @@ See `docs/PHASE_3_DATABASE_INTEGRATION.md` for setup, API endpoints, MySQL and M
 
 ## Phase 4 — AI integration
 See `docs/PHASE_4_AI_INTEGRATION.md` for OpenAI chat, complaint analysis endpoints, MongoDB conversation storage and setup.
+
+
+## Phase 5 — Business Knowledge AI (RAG)
+See `docs/PHASE_5_KNOWLEDGE_BASE.md`. Run `py manage.py makemigrations knowledge_base` and `py manage.py migrate` after installing the updated backend requirements.
