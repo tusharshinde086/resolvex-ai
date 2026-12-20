@@ -44,3 +44,12 @@ export const uploadKnowledgeDocument = (businessId, file) => {
   return apiRequest(`/businesses/${businessId}/knowledge/`, { method: 'POST', body: form });
 };
 export const deleteKnowledgeDocument = (businessId, documentId) => apiRequest(`/businesses/${businessId}/knowledge/${documentId}/`, { method: 'DELETE' });
+
+// Phase 6: Smart ticket management
+export const getTickets = (businessId, params = {}) => {
+  const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value && value !== "All"));
+  return apiRequest(`/businesses/${businessId}/tickets/${query.toString() ? `?${query}` : ""}`);
+};
+export const createTicket = (businessId, payload) => apiRequest(`/businesses/${businessId}/tickets/`, { method: "POST", body: JSON.stringify(payload) });
+export const updateTicket = (businessId, ticketId, payload) => apiRequest(`/businesses/${businessId}/tickets/${ticketId}/`, { method: "PATCH", body: JSON.stringify(payload) });
+export const getBusinessAgents = (businessId) => apiRequest(`/businesses/${businessId}/tickets/agents/`);

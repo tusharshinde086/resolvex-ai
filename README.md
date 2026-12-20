@@ -103,3 +103,9 @@ See `docs/PHASE_4_AI_INTEGRATION.md` for OpenAI chat, complaint analysis endpoin
 
 ## Phase 5 — Business Knowledge AI (RAG)
 See `docs/PHASE_5_KNOWLEDGE_BASE.md`. Run `py manage.py makemigrations knowledge_base` and `py manage.py migrate` after installing the updated backend requirements.
+
+## Phase 6 — Smart Ticket Management
+
+Phase 6 adds live complaint tickets backed by Django. The Complaints screen reads tickets from the selected business workspace, creates tickets, updates status, assigns active workspace members, and displays SLA due/overdue state. Ticket creation attempts AI complaint analysis; if the AI provider is unavailable, the ticket remains saved and its `ai_analysis_status` reports `unavailable`.
+
+See [`docs/PHASE_6_SMART_TICKETS.md`](docs/PHASE_6_SMART_TICKETS.md) for API routes, payloads, SLA defaults, and setup instructions. Run `py manage.py makemigrations` and `py manage.py migrate` in `backend/` before starting the server.
