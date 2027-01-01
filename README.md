@@ -123,3 +123,7 @@ After updating to Phase 7, install backend requirements and run `python manage.p
 Phase 8 adds Django security hardening for production, WhiteNoise, Gunicorn, Dockerfiles, a Docker Compose reference stack (MySQL + persistent media/ChromaDB volumes), an Nginx frontend/API proxy, and GitHub Actions CI. See [`docs/PHASE_8_TESTING_DEPLOYMENT.md`](docs/PHASE_8_TESTING_DEPLOYMENT.md) for local tests and deployment steps.
 
 **Before production:** configure secrets and allowed hosts, use HTTPS, restrict CORS, back up persistent data, and review privacy/retention requirements. Docker Compose is a single-host reference deployment, not a highly available architecture.
+
+## Phase 9 — Quality Assurance
+
+Phase 9 adds backend regression tests for ticket workflows, business tenant isolation, AI endpoint errors, and Knowledge Base permissions, plus Vitest tests for the frontend API client. See `docs/PHASE_9_QUALITY_ASSURANCE.md` for test commands and coverage boundaries.
