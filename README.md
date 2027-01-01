@@ -116,3 +116,10 @@ See [`docs/PHASE_6_SMART_TICKETS.md`](docs/PHASE_6_SMART_TICKETS.md) for API rou
 The Business insights page now reads tenant-scoped ticket analytics from `GET /api/businesses/{business_id}/insights/?days=30`. It reports complaint themes, sentiment and priority distributions, resolution and SLA indicators, daily ticket activity, and explainable rule-based recommendations. See [`docs/PHASE_7_BUSINESS_WEAKNESS_INTELLIGENCE.md`](docs/PHASE_7_BUSINESS_WEAKNESS_INTELLIGENCE.md).
 
 After updating to Phase 7, install backend requirements and run `python manage.py migrate` (this phase adds an analytics-only app and does not add database models). Restart the frontend dev server to load the new Business insights page.
+
+
+## Phase 8 — Testing & Deployment
+
+Phase 8 adds Django security hardening for production, WhiteNoise, Gunicorn, Dockerfiles, a Docker Compose reference stack (MySQL + persistent media/ChromaDB volumes), an Nginx frontend/API proxy, and GitHub Actions CI. See [`docs/PHASE_8_TESTING_DEPLOYMENT.md`](docs/PHASE_8_TESTING_DEPLOYMENT.md) for local tests and deployment steps.
+
+**Before production:** configure secrets and allowed hosts, use HTTPS, restrict CORS, back up persistent data, and review privacy/retention requirements. Docker Compose is a single-host reference deployment, not a highly available architecture.

@@ -14,3 +14,12 @@ __pycache__/
 # User uploads and vector database
 backend/media/
 backend/chroma_data/
+
+# Build and deployment artifacts
+backend/staticfiles/
+backend/db.sqlite3
+backend/*.log
+frontend/.env.local
+.env.local
+coverage/
+.pytest_cache/
