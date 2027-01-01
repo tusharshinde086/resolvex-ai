@@ -13,7 +13,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "corsheaders", "rest_framework", "rest_framework_simplejwt",
-    "apps.accounts", "apps.businesses", "apps.customers", "apps.ai_assistant", "apps.knowledge_base", "apps.tickets",
+    "apps.accounts", "apps.businesses", "apps.customers", "apps.ai_assistant", "apps.knowledge_base", "apps.tickets", "apps.insights",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "corsheaders.middleware.CorsMiddleware",

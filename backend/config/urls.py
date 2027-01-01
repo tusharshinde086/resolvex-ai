@@ -20,6 +20,7 @@ urlpatterns = [
     path("api/businesses/<uuid:business_id>/ai/", include("apps.ai_assistant.urls")),
     path("api/businesses/<uuid:business_id>/knowledge/", include("apps.knowledge_base.urls")),
     path("api/businesses/<uuid:business_id>/tickets/", include("apps.tickets.urls")),
+    path("api/businesses/<uuid:business_id>/insights/", include("apps.insights.urls")),
 ]
 
 if settings.DEBUG:
