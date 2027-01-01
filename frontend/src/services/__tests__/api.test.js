@@ -42,3 +42,20 @@ describe('apiRequest', () => {
     expect(localStorage.length).toBe(0);
   });
 });
+
+describe('AI interaction analytics', () => {
+  it('requests analytics for the selected business workspace', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ conversation_count: 3 }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { getAIInteractionAnalytics } = await import('../api.js');
+    await expect(getAIInteractionAnalytics('business-123')).resolves.toEqual({ conversation_count: 3 });
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/businesses/business-123/ai/analytics/'),
+      expect.any(Object),
+    );
+  });
+});

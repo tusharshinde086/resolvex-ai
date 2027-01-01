@@ -41,7 +41,7 @@ Customer / Agent / Business Admin
         MongoDB Atlas (conversation events,
         AI audit records and sync metadata)
                   |
-       OpenAI Responses API + RAG
+       Local Ollama model + local embedding model + RAG
                   |
        ChromaDB vector retrieval
 ```
@@ -66,7 +66,7 @@ resolvex-ai/
 ```
 
 ## Security notes
-- Never put `OPENAI_API_KEY` in a `VITE_*` variable or frontend source.
+- The default AI provider is local Ollama; no paid API key is required.
 - Keep secrets in backend environment variables and exclude `.env` from Git.
 - Enforce tenant authorization on every API endpoint, not only in the UI.
 - Treat AI output as untrusted. Validate tool arguments and require human approval for refunds, account changes, or other consequential actions.
@@ -127,3 +127,23 @@ Phase 8 adds Django security hardening for production, WhiteNoise, Gunicorn, Doc
 ## Phase 9 — Quality Assurance
 
 Phase 9 adds backend regression tests for ticket workflows, business tenant isolation, AI endpoint errors, and Knowledge Base permissions, plus Vitest tests for the frontend API client. See `docs/PHASE_9_QUALITY_ASSURANCE.md` for test commands and coverage boundaries.
+
+## Phase 10 — Advanced AI Customer Support
+
+Phase 10 adds multilingual AI replies (automatic language matching plus English, Hindi, Marathi, Spanish, French and German), per-message customer intent/sentiment/urgency analysis, and tenant-scoped AI conversation analytics. The AI Conversations page includes a response-language selector and activity summary. See [`docs/PHASE_10_ADVANCED_AI_SUPPORT.md`](docs/PHASE_10_ADVANCED_AI_SUPPORT.md) for request/response details and operational notes.
+
+
+## Phase 11 — Free local AI setup (Ollama)
+
+Phase 11 replaces paid OpenAI chat and embedding calls with a locally running Ollama model. Chat uses `qwen2.5:3b`; ChromaDB embeddings use `nomic-embed-text`. MongoDB Atlas remains the conversation database.
+
+1. Install Ollama for Windows from https://ollama.com/download/windows.
+2. Open PowerShell and run `ollama pull qwen2.5:3b` and `ollama pull nomic-embed-text`.
+3. Confirm the local service is running with `ollama list`.
+4. In `backend/`, update `.env` with `OLLAMA_HOST`, `OLLAMA_CHAT_MODEL`, and `OLLAMA_EMBEDDING_MODEL` from `.env.example`. Remove the OpenAI key settings; they are no longer used.
+5. Install backend dependencies with `pip install -r requirements.txt`.
+6. Start Django and test the AI chat and complaint analysis endpoints.
+
+**RAG migration note:** Phase 11 uses a versioned ChromaDB collection suffix (`_nomic_v1`) because local embedding vectors have a different dimension from OpenAI vectors. Re-upload existing knowledge-base documents to rebuild their embeddings. Existing OpenAI-based collections are not queried by this version.
+
+Ollama runs models on your computer. It has no per-request API fee, but model downloads use disk space and inference uses your CPU/GPU and electricity. Performance depends on your hardware.
