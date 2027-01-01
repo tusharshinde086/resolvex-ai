@@ -6,6 +6,7 @@ import Overview from './pages/Overview.jsx';
 import Complaints from './pages/Complaints.jsx';
 import AIConversations from './pages/AIConversations.jsx';
 import KnowledgeBase from './pages/KnowledgeBase.jsx';
+import BusinessInsights from './pages/BusinessInsights.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import { createTicket } from './services/api.js';
 
@@ -28,7 +29,8 @@ export default function App({ activeBusinessId, activeBusiness, currentUser, onL
       {active === 'Overview' ? <Overview onNewTicket={() => setModalOpen(true)} onNavigate={setActive} /> :
        active === 'Complaints' ? <Complaints businessId={activeBusinessId} refreshKey={ticketRefresh} onNewTicket={() => setModalOpen(true)} /> :
        active === 'AI conversations' ? <AIConversations businessId={activeBusinessId} /> :
-       active === 'Knowledge base' ? <KnowledgeBase businessId={activeBusinessId} /> : <Placeholder title={active} />}
+       active === 'Knowledge base' ? <KnowledgeBase businessId={activeBusinessId} /> :
+       active === 'Business insights' ? <BusinessInsights businessId={activeBusinessId} /> : <Placeholder title={active} />}
     </main>
     <NewTicketModal open={modalOpen} onClose={() => { setModalOpen(false); setTicketError(''); }} onCreate={handleCreateTicket} error={ticketError} />
   </div>;

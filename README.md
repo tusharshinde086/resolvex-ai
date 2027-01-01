@@ -109,3 +109,10 @@ See `docs/PHASE_5_KNOWLEDGE_BASE.md`. Run `py manage.py makemigrations knowledge
 Phase 6 adds live complaint tickets backed by Django. The Complaints screen reads tickets from the selected business workspace, creates tickets, updates status, assigns active workspace members, and displays SLA due/overdue state. Ticket creation attempts AI complaint analysis; if the AI provider is unavailable, the ticket remains saved and its `ai_analysis_status` reports `unavailable`.
 
 See [`docs/PHASE_6_SMART_TICKETS.md`](docs/PHASE_6_SMART_TICKETS.md) for API routes, payloads, SLA defaults, and setup instructions. Run `py manage.py makemigrations` and `py manage.py migrate` in `backend/` before starting the server.
+
+
+## Phase 7 — Business Weakness Intelligence
+
+The Business insights page now reads tenant-scoped ticket analytics from `GET /api/businesses/{business_id}/insights/?days=30`. It reports complaint themes, sentiment and priority distributions, resolution and SLA indicators, daily ticket activity, and explainable rule-based recommendations. See [`docs/PHASE_7_BUSINESS_WEAKNESS_INTELLIGENCE.md`](docs/PHASE_7_BUSINESS_WEAKNESS_INTELLIGENCE.md).
+
+After updating to Phase 7, install backend requirements and run `python manage.py migrate` (this phase adds an analytics-only app and does not add database models). Restart the frontend dev server to load the new Business insights page.

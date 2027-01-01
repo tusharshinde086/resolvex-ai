@@ -53,3 +53,6 @@ export const getTickets = (businessId, params = {}) => {
 export const createTicket = (businessId, payload) => apiRequest(`/businesses/${businessId}/tickets/`, { method: "POST", body: JSON.stringify(payload) });
 export const updateTicket = (businessId, ticketId, payload) => apiRequest(`/businesses/${businessId}/tickets/${ticketId}/`, { method: "PATCH", body: JSON.stringify(payload) });
 export const getBusinessAgents = (businessId) => apiRequest(`/businesses/${businessId}/tickets/agents/`);
+
+// Phase 7: tenant-scoped business intelligence
+export const getBusinessInsights = (businessId, days = 30) => apiRequest(`/businesses/${businessId}/insights/?days=${encodeURIComponent(days)}`);
