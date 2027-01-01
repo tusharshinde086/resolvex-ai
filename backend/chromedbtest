@@ -1,0 +1,21 @@
+import chromadb
+
+client = chromadb.PersistentClient(
+    path="./chroma_data"
+)
+
+collection = client.get_or_create_collection(
+    name="business_knowledge"
+)
+
+collection.add(
+    ids=["doc1"],
+    documents=["Our business provides a 7-day return policy."]
+)
+
+result = collection.query(
+    query_texts=["What is the return policy?"],
+    n_results=1
+)
+
+print(result["documents"])
