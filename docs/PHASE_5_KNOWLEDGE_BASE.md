@@ -34,3 +34,6 @@
 - Separate Chroma collection per business plus business_id metadata filter.
 - Only owners/admins can upload/delete; active members can list and use the knowledge in AI chat.
 - Keep API keys server-side and exclude `.env`, `media/`, and `chroma_data/` from Git.
+
+
+> **Phase 11 update:** The current code uses local Ollama chat and `nomic-embed-text` embeddings. The earlier OpenAI API-key instructions in this historical phase document are superseded by `PHASE_11_FREE_LOCAL_AI.md`.

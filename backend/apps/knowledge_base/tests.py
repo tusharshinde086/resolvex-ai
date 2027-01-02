@@ -56,3 +56,15 @@ class KnowledgeBaseAccessTests(TestCase):
         response = self.client.delete(f"{self.base}{document.id}/")
         self.assertEqual(response.status_code, 404)
         self.assertTrue(KnowledgeDocument.objects.filter(id=document.id).exists())
+
+
+class LocalEmbeddingServiceTests(TestCase):
+    @patch("apps.knowledge_base.services._ollama_client")
+    def test_local_embedding_uses_configured_ollama_model(self, mock_client_factory):
+        from types import SimpleNamespace
+        from apps.knowledge_base.services import _embed_texts
+        mock_client = mock_client_factory.return_value
+        mock_client.embed.return_value = SimpleNamespace(embeddings=[[0.1, 0.2, 0.3]])
+        vectors = _embed_texts(["A support policy chunk"])
+        self.assertEqual(vectors, [[0.1, 0.2, 0.3]])
+        mock_client.embed.assert_called_once()

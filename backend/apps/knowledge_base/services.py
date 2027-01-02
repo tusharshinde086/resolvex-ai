@@ -1,26 +1,39 @@
 import os
 import re
 from pathlib import Path
-from django.conf import settings
-from openai import OpenAI
+
 import chromadb
+import ollama
+from django.conf import settings
 from pypdf import PdfReader
 
 
-def _openai_client():
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError("OPENAI_API_KEY is not configured in backend/.env.")
-    return OpenAI(api_key=key)
+def _ollama_client():
+    host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").strip()
+    return ollama.Client(host=host)
+
+
+def _embedding_model():
+    return os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text").strip()
+
+
+def _embed_texts(texts):
+    if not texts:
+        return []
+    response = _ollama_client().embed(model=_embedding_model(), input=texts)
+    return response.embeddings
+
 
 def _chroma_client():
     path = Path(os.getenv("CHROMA_PERSIST_DIRECTORY", str(settings.BASE_DIR / "chroma_data")))
     path.mkdir(parents=True, exist_ok=True)
     return chromadb.PersistentClient(path=str(path))
 
+
 def _collection_name(business_id):
-    # A separate collection per tenant provides an additional isolation boundary.
-    return "business_" + re.sub(r"[^a-zA-Z0-9_-]", "", str(business_id).replace("-", ""))
+    # Version suffix isolates new local embedding dimensions from older OpenAI vectors.
+    return "business_" + re.sub(r"[^a-zA-Z0-9_-]", "", str(business_id).replace("-", "")) + "_nomic_v1"
+
 
 def _extract_pages(file_path, file_type):
     if file_type == "txt":
@@ -30,6 +43,7 @@ def _extract_pages(file_path, file_type):
     if reader.is_encrypted:
         raise ValueError("Password-protected PDFs are not supported. Upload an unlocked PDF.")
     return [(index + 1, page.extract_text() or "") for index, page in enumerate(reader.pages)]
+
 
 def _make_chunks(pages, chunk_size=1100, overlap=160):
     chunks = []
@@ -48,21 +62,16 @@ def _make_chunks(pages, chunk_size=1100, overlap=160):
             start = max(end - overlap, start + 1)
     return chunks
 
+
 def index_document(document):
     pages = _extract_pages(document.file.path, document.file_type)
     chunks = _make_chunks(pages)
     if not chunks:
         raise ValueError("No readable text was found. Scanned image-only PDFs need OCR and are not supported in this phase.")
-    client = _openai_client()
     texts = [item[1] for item in chunks]
     vectors = []
-    # Batch embeddings to keep requests bounded.
-    for offset in range(0, len(texts), 64):
-        response = client.embeddings.create(
-            model=os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
-            input=texts[offset:offset + 64],
-        )
-        vectors.extend([row.embedding for row in response.data])
+    for offset in range(0, len(texts), 32):
+        vectors.extend(_embed_texts(texts[offset:offset + 32]))
     collection = _chroma_client().get_or_create_collection(
         name=_collection_name(document.business_id),
         metadata={"hnsw:space": "cosine"},
@@ -77,6 +86,7 @@ def index_document(document):
     collection.upsert(ids=ids, embeddings=vectors, documents=texts, metadatas=metadatas)
     return len(chunks)
 
+
 def delete_document_vectors(document):
     try:
         collection = _chroma_client().get_collection(_collection_name(document.business_id))
@@ -85,19 +95,16 @@ def delete_document_vectors(document):
         # A missing collection means there are no vectors to remove.
         pass
 
+
 def retrieve_business_context(business_id, question, limit=5):
-    """Retrieve only from the current business's collection and return grounded snippets."""
+    """Retrieve only from the current business's local-embedding collection."""
     try:
         collection = _chroma_client().get_collection(_collection_name(business_id))
     except Exception:
         return []
     if collection.count() == 0:
         return []
-    response = _openai_client().embeddings.create(
-        model=os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
-        input=[question[:6000]],
-    )
-    vector = response.data[0].embedding
+    vector = _embed_texts([question[:6000]])[0]
     result = collection.query(
         query_embeddings=[vector],
         n_results=min(limit, collection.count()),

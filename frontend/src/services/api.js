@@ -56,3 +56,7 @@ export const getBusinessAgents = (businessId) => apiRequest(`/businesses/${busin
 
 // Phase 7: tenant-scoped business intelligence
 export const getBusinessInsights = (businessId, days = 30) => apiRequest(`/businesses/${businessId}/insights/?days=${encodeURIComponent(days)}`);
+
+
+// Phase 10: AI interaction analytics, scoped to the selected business workspace.
+export const getAIInteractionAnalytics = (businessId) => apiRequest(`/businesses/${businessId}/ai/analytics/`);

@@ -6,7 +6,7 @@ python-dotenv>=1.1,<2
 mysqlclient>=2.2,<3
 pymongo>=4.13,<5
 
-openai>=1.68,<3
+ollama>=0.4,<1
 chromadb>=0.6,<2
 pypdf>=5,<7
 gunicorn>=23,<24

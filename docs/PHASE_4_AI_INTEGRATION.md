@@ -33,3 +33,6 @@ Returns `category`, `sentiment`, `priority`, `summary`, `suggested_department`, 
 - Human review is required before customer-facing use.
 - This phase does not yet retrieve uploaded company policies or ticket history (RAG is a later phase).
 - Before production, add per-tenant rate limits, monitoring, cost controls, data-retention policies and privacy review.
+
+
+> **Phase 11 update:** The current code uses local Ollama chat and `nomic-embed-text` embeddings. The earlier OpenAI API-key instructions in this historical phase document are superseded by `PHASE_11_FREE_LOCAL_AI.md`.
